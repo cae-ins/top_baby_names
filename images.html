@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top 10 Prénoms - Côte d'Ivoire 2021</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.26.0/plotly.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #faf6f0;
+        }
+        #chart {
+            width: 100%;
+            height: 600px;
+        }
+    </style>
+</head>
+<body>
+    <div id="chart"></div>
+
+    <script>
+        // Sample data based on your code structure
+        const top_garcons = [
+            {prenoms_liste: "Mohamed", nb_2021: 15420, tendance: "⬆️"},
+            {prenoms_liste: "Ibrahim", nb_2021: 12350, tendance: "⬆️"},
+            {prenoms_liste: "Kouame", nb_2021: 11280, tendance: "⬇️"},
+            {prenoms_liste: "Yao", nb_2021: 10150, tendance: "→"},
+            {prenoms_liste: "Koffi", nb_2021: 9840, tendance: "⬇️"},
+            {prenoms_liste: "Adjoua", nb_2021: 8720, tendance: "🆕"},
+            {prenoms_liste: "Seydou", nb_2021: 8350, tendance: "⬆️"},
+            {prenoms_liste: "Mamadou", nb_2021: 7890, tendance: "→"},
+            {prenoms_liste: "Ousmane", nb_2021: 7420, tendance: "⬆️"},
+            {prenoms_liste: "Bakary", nb_2021: 6980, tendance: "🆕"}
+        ];
+
+        const top_filles = [
+            {prenoms_liste: "Awa", nb_2021: 13850, tendance: "⬆️"},
+            {prenoms_liste: "Aminata", nb_2021: 12140, tendance: "⬆️"},
+            {prenoms_liste: "Fatoumata", nb_2021: 11320, tendance: "→"},
+            {prenoms_liste: "Mariam", nb_2021: 10250, tendance: "⬇️"},
+            {prenoms_liste: "Aissata", nb_2021: 9680, tendance: "🆕"},
+            {prenoms_liste: "Kadiatou", nb_2021: 8920, tendance: "⬆️"},
+            {prenoms_liste: "Salimata", nb_2021: 8340, tendance: "⬇️"},
+            {prenoms_liste: "Rokia", nb_2021: 7850, tendance: "→"},
+            {prenoms_liste: "Hawa", nb_2021: 7450, tendance: "🆕"},
+            {prenoms_liste: "Maimouna", nb_2021: 6890, tendance: "⬆️"}
+        ];
+
+        // Function to get colors and arrows based on trend
+        function getColorsArrows(tendances) {
+            const colors = [];
+            const arrows = [];
+            
+            tendances.forEach(t => {
+                if (t === '⬆️') {
+                    colors.push('#4CAF50');  // vert
+                    arrows.push('↑');
+                } else if (t === '⬇️') {
+                    colors.push('#f44336');  // rouge
+                    arrows.push('↓');
+                } else if (t === '🆕') {
+                    colors.push('#2196F3');  // bleu
+                    arrows.push('★');
+                } else {
+                    colors.push('#9E9E9E');  // gris stable
+                    arrows.push('→');
+                }
+            });
+            
+            return [colors, arrows];
+        }
+
+        // Get colors and arrows for both datasets
+        const [colors_g, arrows_g] = getColorsArrows(top_garcons.map(item => item.tendance));
+        const [colors_f, arrows_f] = getColorsArrows(top_filles.map(item => item.tendance));
+
+        // Find max value for shared scale
+        const max_x = Math.max(
+            Math.max(...top_garcons.map(item => item.nb_2021)),
+            Math.max(...top_filles.map(item => item.nb_2021))
+        );
+
+        // Create traces
+        const trace_garcons = {
+            type: 'bar',
+            y: top_garcons.map((_, i) => i),
+            x: top_garcons.map(item => item.nb_2021),
+            orientation: 'h',
+            marker: {
+                color: colors_g,
+                line: {color: 'white', width: 1}
+            },
+            text: top_garcons.map((item, i) => `${item.prenoms_liste} ${arrows_g[i]}`),
+            textposition: 'none',
+            hovertemplate: '<b>%{text}</b><br>Nombre: %{x:,}<extra></extra>',
+            xaxis: 'x',
+            yaxis: 'y'
+        };
+
+        const trace_filles = {
+            type: 'bar',
+            y: top_filles.map((_, i) => i),
+            x: top_filles.map(item => item.nb_2021),
+            orientation: 'h',
+            marker: {
+                color: colors_f,
+                line: {color: 'white', width: 1}
+            },
+            text: top_filles.map((item, i) => `${item.prenoms_liste} ${arrows_f[i]}`),
+            textposition: 'none',
+            hovertemplate: '<b>%{text}</b><br>Nombre: %{x:,}<extra></extra>',
+            xaxis: 'x2',
+            yaxis: 'y2'
+        };
+
+        // Create annotations for numbers
+        const annotations = [];
+        
+        // Annotations for garçons
+        top_garcons.forEach((item, i) => {
+            annotations.push({
+                x: item.nb_2021 + max_x * 0.01,
+                y: i,
+                text: `<b>${item.nb_2021.toLocaleString()}</b>`,
+                showarrow: false,
+                font: {size: 12, color: '#2c3e50'},
+                xanchor: 'left',
+                xref: 'x',
+                yref: 'y'
+            });
+        });
+
+        // Annotations for filles
+        top_filles.forEach((item, i) => {
+            annotations.push({
+                x: item.nb_2021 + max_x * 0.01,
+                y: i,
+                text: `<b>${item.nb_2021.toLocaleString()}</b>`,
+                showarrow: false,
+                font: {size: 12, color: '#2c3e50'},
+                xanchor: 'left',
+                xref: 'x2',
+                yref: 'y2'
+            });
+        });
+
+        // Add bottom note
+        annotations.push({
+            xref: 'paper',
+            yref: 'paper',
+            x: 0.5,
+            y: -0.15,
+            text: "Publication: Prénoms, Côte d'Ivoire 2021<br>↑ En hausse  ↓ En baisse  ★ Nouveau  → Stable",
+            showarrow: false,
+            font: {size: 10, color: 'gray'},
+            xanchor: 'center'
+        });
+
+        // Layout configuration
+        const layout = {
+            title: {
+                text: '<b>Top 10 des prénoms officiels par sexe</b><br><sub>Côte d\'Ivoire, 2021</sub>',
+                x: 0.5,
+                xanchor: 'center',
+                font: {size: 24, color: '#2c3e50'}
+            },
+            plot_bgcolor: 'white',
+            paper_bgcolor: '#faf6f0',
+            font: {family: "Arial, sans-serif"},
+            height: 600,
+            width: 1200,
+            margin: {l: 200, r: 200, t: 100, b: 80},
+            showlegend: false,
+            annotations: annotations,
+            
+            // Subplot configuration
+            xaxis: {
+                domain: [0, 0.42],
+                range: [0, max_x],
+                title: ''
+            },
+            xaxis2: {
+                domain: [0.58, 1],
+                range: [0, max_x],
+                title: ''
+            },
+            yaxis: {
+                domain: [0, 1],
+                ticktext: top_garcons.map((item, i) => `${i+1}. ${item.prenoms_liste} ${arrows_g[i]}`),
+                tickvals: top_garcons.map((_, i) => i),
+                autorange: 'reversed',
+                side: 'left'
+            },
+            yaxis2: {
+                domain: [0, 1],
+                ticktext: top_filles.map((item, i) => `${i+1}. ${item.prenoms_liste} ${arrows_f[i]}`),
+                tickvals: top_filles.map((_, i) => i),
+                autorange: 'reversed',
+                side: 'right',
+                anchor: 'x2'
+            }
+        };
+
+        // Add subplot titles as annotations
+        layout.annotations.push({
+            xref: 'paper',
+            yref: 'paper',
+            x: 0.21,
+            y: 1.02,
+            text: '<b>Garçons</b>',
+            showarrow: false,
+            font: {size: 16, color: '#2c3e50'},
+            xanchor: 'center'
+        });
+
+        layout.annotations.push({
+            xref: 'paper',
+            yref: 'paper',
+            x: 0.79,
+            y: 1.02,
+            text: '<b>Filles</b>',
+            showarrow: false,
+            font: {size: 16, color: '#2c3e50'},
+            xanchor: 'center'
+        });
+
+        // Create the plot
+        Plotly.newPlot('chart', [trace_garcons, trace_filles], layout, {responsive: true});
+    </script>
+</body>
+</html>
